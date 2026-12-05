@@ -1,4 +1,5 @@
 use std::env;
+use std::error::Error;
 use std::fs;
 use std::process;
 
@@ -14,10 +15,10 @@ fn main() {
         config.filepath, config.query
     );
 
-    let contents =
-        fs::read_to_string(config.filepath).expect("should have been able to read from this file");
-
-    println!("Reading file contents:\n{contents}");
+    if let Err(e) = run(config) {
+        println!("Application error: {e}");
+        process::exit(1);
+    }
 }
 
 struct Config {
@@ -36,4 +37,11 @@ impl Config {
 
         Ok(Config { query, filepath })
     }
+}
+
+fn run(config: Config) -> Result<(), Box<dyn Error>> {
+    let contents = fs::read_to_string(config.filepath)?;
+
+    println!("Reading file contents:\n{contents}");
+    Ok(())
 }
