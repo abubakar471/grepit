@@ -1,3 +1,4 @@
+use grepit::search;
 use std::env;
 use std::error::Error;
 use std::fs;
@@ -41,7 +42,11 @@ impl Config {
 
 fn run(config: Config) -> Result<(), Box<dyn Error>> {
     let contents = fs::read_to_string(config.filepath)?;
+    
+    // search returns a vector of strings matching the lines that contains the config.query
+    for line in search(&config.query, &contents) {
+        println!("{line}");
+    }
 
-    println!("Reading file contents:\n{contents}");
     Ok(())
 }
